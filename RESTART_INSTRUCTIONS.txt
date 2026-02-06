@@ -1,0 +1,75 @@
+========================================================
+   DEVICE HEALTH MONITOR - RESTART INSTRUCTIONS
+========================================================
+
+HOW TO RESTART THE SERVER
+========================
+
+OPTION 1: QUICK ONE-COMMAND RESTART
+------------------------------------
+Copy and paste this entire command into PowerShell:
+
+Stop-Process -Name "python" -Force 2>$null; Start-Sleep -Milliseconds 500; cd "c:\Users\mkpra\OneDrive\Desktop\device health monitor 2" ; C:/Users/mkpra/AppData/Local/Programs/Python/Python313/python.exe device_health_monitor.py --serve --port 8000
+
+Then press ENTER.
+
+
+OPTION 2: STEP-BY-STEP RESTART
+-------------------------------
+
+Step 1: Stop the running server
+   Command: Stop-Process -Name "python" -Force
+
+Step 2: Wait a moment for it to shut down
+   Command: Start-Sleep -Milliseconds 500
+
+Step 3: Navigate to the project folder
+   Command: cd "c:\Users\mkpra\OneDrive\Desktop\device health monitor 2"
+
+Step 4: Start the server
+   Command: C:/Users/mkpra/AppData/Local/Programs/Python/Python313/python.exe device_health_monitor.py --serve --port 8000
+
+
+VIEW YOUR DASHBOARD
+===================
+Open your web browser and go to:
+
+   http://127.0.0.1:8000/device_health_monitor.html
+
+
+WHEN TO RESTART
+===============
+✓ After changing the HTML file (device_health_monitor.html)
+✓ After changing the Python file (device_health_monitor.py)
+✓ When you want to see updates applied
+✓ If the server crashes
+
+
+WHAT YOU SHOULD SEE
+===================
+When the server starts, you should see:
+   "Serving HTTP on http://127.0.0.1:8000/ (control-C to stop)"
+
+Then open the dashboard link above in your browser.
+
+
+TROUBLESHOOTING
+===============
+If the server doesn't start:
+1. Make sure no other Python process is running on port 8000
+2. Check that Python 3.13 is installed
+3. Verify psutil is installed: pip install psutil
+4. Try the one-command restart again
+
+
+STOP THE SERVER
+===============
+To stop the server at any time, press:
+   Ctrl + C
+
+Or use the command:
+   Stop-Process -Name "python" -Force
+
+========================================================
+                    END OF INSTRUCTIONS
+========================================================

@@ -1,0 +1,269 @@
+"""""
+Laptop Device Health Monitor
+- Displays battery, CPU, RAM, disk usage, and system temperature (if available)
+- Uses psutil and updates every 5 seconds
+Run: python device_health_monitor.py
+Requires: pip install psutil
+"""
+"""
+from __future__ import annotations
+import os
+import sys
+import time
+import platform
+import glob
+import subprocess
+import tempfile
+import re
+from datetime import datetime
+import json
+import argparse
+try:
+    import psutil
+except ImportError:
+    print("psutil is required. Install with: pip install psutil")
+    sys.exit(1)
+REFRESH_INTERVAL = 5 # seconds
+# ------------------- UTILITIES -------------------
+def bytes_to_human(n: int) -> str:
+    symbols = (('B', 1), ('KB', 1 << 10), ('MB', 1 << 20), ('GB', 1 << 30), ('TB', 1 << 40))
+    for name, size in reversed(symbols):
+        if n >= size:
+            return f"{float(n) / size:.2f} {name}"
+    return f"{n} B"
+def clear_console() -> None:
+    os.system('cls' if os.name == 'nt' else 'clear')
+# ------------------- BATTERY INFO -------------------
+def get_battery_info() -> str:
+    batt = psutil.sensors_battery()
+    if batt is None:
+        return "Battery: N/A"
+    percent = batt.percent
+    plugged = batt.power_plugged
+    secs_left = batt.secsleft
+    if secs_left == psutil.POWER_TIME_UNLIMITED:
+        time_left = "Charging"
+    elif secs_left == psutil.POWER_TIME_UNKNOWN:
+        time_left = "Unknown"
+    else:
+        hrs = secs_left // 3600
+        mins = (secs_left % 3600) // 60
+        time_left = f"{int(hrs)}:{int(mins):02d} remaining"
+    status = "Plugged In" if plugged else "On Battery"
+    return f"Battery: {percent:.1f}% ({status}, {time_left})"
+def get_battery_health() -> str:
+    sys_name = platform.system()
+    if sys_name == 'Windows':
+        Most reliable Windows method using powercfg battery report.
+        try:
+            report_path = os.path.join(tempfile.gettempdir(), "battery_report.html")
+            subprocess.run(
+                ["powercfg", "/batteryreport", "/output", report_path],
+                capture_output=True, text=True
+            )
+            if not os.path.exists(report_path):
+                return "Battery health: Unable to generate report"
+            with open(report_path, "r", encoding="utf-8", errors="ignore") as f:
+                html = f.read()
+            def extract_value(label):
+                match = re.search(rf"{label}.*?([\d,]+)\s*mWh", html, re.IGNORECASE | re.DOTALL)
+                if match:
+                    return int(match.group(1).replace(",", ""))
+                return None
+            design = extract_value("Design Capacity")
+            full = extract_value("Full Charge Capacity")
+            if design and full and design > 0:
+                health = (full / design) * 100
+                os.remove(report_path)
+                return f"Battery health: {health:.1f}% ({full:,} / {design:,} mWh)"
+            os.remove(report_path)
+            return "Battery health: N/A"
+        except Exception as e:
+            return f"Battery health: Error ({str(e)})"
+    elif sys_name == 'Linux':
+        try:
+            bat_paths = glob.glob('/sys/class/power_supply/BAT*/')
+            if not bat_paths:
+                return "Battery health: N/A"
+            path = bat_paths[0]
+            if os.path.exists(os.path.join(path, 'energy_full_design')):
+                cap_type = 'energy'
+            elif os.path.exists(os.path.join(path, 'charge_full_design')):
+                cap_type = 'charge'
+            else:
+                return "Battery health: N/A"
+            design_file = f'{cap_type}_full_design'
+            full_file = f'{cap_type}_full'
+            with open(os.path.join(path, design_file)) as f:
+                design = int(f.read().strip())
+            with open(os.path.join(path, full_file)) as f:
+                full = int(f.read().strip())
+            if design > 0:
+                health = (full / design) * 100
+                unit = 'mWh' if cap_type == 'energy' else 'mAh'
+                design_display = design / 1000 if cap_type == 'energy' else design
+                full_display = full / 1000 if cap_type == 'energy' else full
+                return f"Battery health: {health:.1f}% ({full_display:.0f} / {design_display:.0f} {unit})"
+            return "Battery health: N/A"
+        except Exception as e:
+            return f"Battery health: Error ({str(e)})"
+    else:
+        return "Battery health: Not supported on this OS"
+# ------------------- SYSTEM INFO -------------------
+def get_cpu_info() -> str:
+    cpu_percent = psutil.cpu_percent(interval=1)
+    per_cpu = psutil.cpu_percent(percpu=True)
+    return f"CPU: {cpu_percent:.1f}% | Cores: {len(per_cpu)} | per-core: {', '.join(f'{p:.0f}%' for p in per_cpu)}"
+def get_memory_info() -> str:
+    v = psutil.virtual_memory()
+    return f"RAM: {bytes_to_human(v.used)} / {bytes_to_human(v.total)} ({v.percent:.1f}%)"
+def get_disk_info() -> str:
+    root = os.path.abspath(os.sep)
+    try:
+        d = psutil.disk_usage(root)
+    except Exception:
+        root = 'C:\\' if os.name == 'nt' else '/'
+        d = psutil.disk_usage(root)
+    return f"Disk ({root}): {bytes_to_human(d.used)} / {bytes_to_human(d.total)} ({d.percent:.1f}%)"
+def get_temperatures() -> str:
+    try:
+        temps = psutil.sensors_temperatures()
+    except AttributeError:
+        return "Temperature: N/A (not supported)"
+    if not temps:
+        return "Temperature: N/A"
+    lines = []
+    for name, entries in temps.items():
+        for entry in entries:
+            if entry.current is None:
+                continue
+            if entry.high:
+                lines.append(f"{entry.label or name}: {entry.current:.1f}°C (high {entry.high:.1f}°C)")
+            else:
+                lines.append(f"{entry.label or name}: {entry.current:.1f}°C")
+    return " | ".join(lines) if lines else "Temperature: N/A"
+# ------------------- BRAND & MODEL -------------------
+def get_brand_model() -> str:
+    sys_name = platform.system()
+    if sys_name == 'Windows':
+        try:
+            res = subprocess.run(
+                ['wmic', 'computersystem', 'get', 'manufacturer,model', '/format:list'],
+                capture_output=True, text=True, check=False
+            )
+            out = res.stdout.strip()
+            manuf = "N/A"
+            model = "N/A"
+            for line in out.splitlines():
+                if '=' in line:
+                    k, v = line.split('=', 1)
+                    k = k.strip().lower()
+                    v = v.strip()
+                    if k == 'manufacturer' and v:
+                        manuf = v
+                    elif k == 'model' and v:
+                        model = v
+            return f"Brand: {manuf} | Model: {model}"
+        except Exception:
+            pass
+    elif sys_name == 'Linux':
+        try:
+            with open('/sys/class/dmi/id/sys_vendor') as f:
+                manuf = f.read().strip()
+            with open('/sys/class/dmi/id/product_name') as f:
+                model = f.read().strip()
+            return f"Brand: {manuf} | Model: {model}"
+        except Exception:
+            pass
+    return f"Brand: {sys_name} | Model: {platform.node()}"
+# ------------------- STATUS COLLECTION -------------------
+def assemble_status(include_full: bool = True) -> dict:
+    bm = get_brand_model()
+    brand = None
+    model = None
+    m = re.search(r'Brand:\s*(.*?)\s*\|\s*Model:\s*(.*)', bm)
+    if m:
+        brand = m.group(1).strip() or "N/A"
+        model = m.group(2).strip() or "N/A"
+    status = {
+        'timestamp': datetime.now().isoformat(),
+        'brand': brand or 'N/A',
+        'model': model or 'N/A',
+        'battery': get_battery_info(),
+        'battery_health': get_battery_health(),
+        'cpu': get_cpu_info(),
+        'memory': get_memory_info(),
+        'disk': get_disk_info(),
+        'temperatures': get_temperatures(),
+    }
+    if not include_full:
+        keys = ['timestamp', 'brand', 'model', 'battery']
+        status = {k: status[k] for k in keys}
+    return status
+# ------------------- EXPORT -------------------
+def export_status(status: dict, fmt: str, out_path: str, mode: str, pretty: bool) -> None:
+    file_mode = 'a' if mode == 'append' else 'w'
+    if fmt == 'json':
+        with open(out_path, file_mode, encoding='utf-8') as f:
+            if pretty:
+                f.write(json.dumps(status, indent=2) + "\n")
+            else:
+                f.write(json.dumps(status) + "\n")
+    elif fmt == 'text':
+        with open(out_path, file_mode, encoding='utf-8') as f:
+            f.write(f"Time: {status['timestamp']}\n")
+            f.write(f"Brand: {status['brand']} | Model: {status['model']}\n")
+            f.write(status['battery'] + '\n')
+            f.write(status['battery_health'] + '\n')
+            if 'cpu' in status:
+                f.write(status['cpu'] + '\n')
+            if 'memory' in status:
+                f.write(status['memory'] + '\n')
+            if 'disk' in status:
+                f.write(status['disk'] + '\n')
+            if 'temperatures' in status:
+                f.write(status['temperatures'] + '\n')
+            f.write('\n')
+# ------------------- MAIN LOOP -------------------
+def print_header() -> None:
+    print("Laptop Device Health Monitor".center(80, "-"))
+    print(f"Time: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print("\n")
+def main() -> None:
+    parser = argparse.ArgumentParser(description='Laptop Device Health Monitor')
+    parser.add_argument('--export', choices=['json', 'text', 'none'], default='json')
+    parser.add_argument('--out', default='device_health.json')
+    parser.add_argument('--mode', choices=['append', 'overwrite', 'snapshot'], default='append')
+    parser.add_argument('--pretty', action='store_true')
+    parser.add_argument('--no-console', action='store_true')
+    parser.add_argument('--no-full', action='store_true')
+    args = parser.parse_args()
+    print("Starting Laptop Device Health Monitor. Press Ctrl+C to exit.")
+    is_snapshot = args.mode == 'snapshot'
+    try:
+        while True:
+            clear_console()
+            status = assemble_status(include_full=not args.no_full)
+            if not args.no_console:
+                print_header()
+                print(f"Brand: {status['brand']} | Model: {status['model']}")
+                print(status['battery'])
+                print(status['battery_health'])
+                if 'cpu' in status:
+                    print(status['cpu'])
+                if 'memory' in status:
+                    print(status['memory'])
+                if 'disk' in status:
+                    print(status['disk'])
+                if 'temperatures' in status:
+                    print(status['temperatures'])
+                print("\nRefresh every 5 seconds. Press Ctrl+C to stop.")
+            if args.export != 'none':
+                export_status(status, args.export, args.out, args.mode, args.pretty)
+            if is_snapshot:
+                break
+            time.sleep(max(0, REFRESH_INTERVAL - 1))
+    except KeyboardInterrupt:
+        print("\nExiting. Goodbye!")
+if __name__ == '__main__':
+    main()"""

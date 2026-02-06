@@ -1,0 +1,135 @@
+{
+  "system": {
+    "platform": "Windows",
+    "manufacturer": "ASUSTeK COMPUTER INC.",
+    "model": "ASUS TUF Gaming F15 FX506LHB_FX506LHB",
+    "serial": "N6NRCX11J047252",
+    "bios_version": "FX506LHB.311",
+    "sku": "N6NRCX11J047252",
+    "os": "Windows 11",
+    "os_version": "10.0.26200",
+    "architecture": "64bit",
+    "cores": 4,
+    "threads": 8,
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "gpu": [
+      "Intel(R) UHD Graphics",
+      "NVIDIA GeForce GTX 1650"
+    ],
+    "hostname": "\u26a1",
+    "logo": {
+      "id": "asus",
+      "name": "ASUS",
+      "color": "#00539B",
+      "logo_svg": "<svg width=\"32\" height=\"32\" viewBox=\"0 0 32 32\" xmlns=\"http://www.w3.org/2000/svg\">\n            <rect width=\"32\" height=\"32\" rx=\"6\" fill=\"#00539B\"/>\n            <text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" \n                  font-weight=\"bold\" font-size=\"14\" fill=\"white\">ASUS</text>\n        </svg>",
+      "has_logo": true
+    }
+  },
+  "battery": {
+    "percent": 100,
+    "plugged": true,
+    "status": "Fully charged",
+    "secsleft": null,
+    "health": null,
+    "design_capacity": null,
+    "full_capacity": null,
+    "cycle_count": 2,
+    "chemistry": "2",
+    "manufacture_date": null,
+    "time_estimate": {
+      "time_remaining": null,
+      "time_to_full": null,
+      "rate_per_hour": 0.0,
+      "confidence": "low",
+      "based_on": "calculating",
+      "estimated_at": "10:53:38"
+    },
+    "detailed_info": {
+      "design_capacity": null,
+      "full_capacity": null,
+      "chemistry": "2",
+      "status_code": "2",
+      "cycle_count": 2,
+      "manufacture_date": null,
+      "has_report": true
+    }
+  },
+  "performance": {
+    "cpu": {
+      "percent": 29,
+      "frequency": 2496,
+      "process_count": 305,
+      "load_avg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ram": {
+      "total": 7.84,
+      "used": 6.37,
+      "available": 1.47,
+      "percent": 81,
+      "swap_total": 6.46,
+      "swap_used": 1.05,
+      "swap_percent": 16
+    },
+    "disk": {
+      "total": 291.74,
+      "used": 211.56,
+      "free": 80.18,
+      "percent": 72
+    },
+    "network": {
+      "bytes_sent": 401199228,
+      "bytes_recv": 3814474041,
+      "packets_sent": 525589,
+      "packets_recv": 3360565
+    }
+  },
+  "disks": [
+    {
+      "device": "C:\\",
+      "mountpoint": "C:\\",
+      "fstype": "NTFS",
+      "type": "System",
+      "total": 291.74,
+      "used": 211.56,
+      "free": 80.18,
+      "percent": 72
+    },
+    {
+      "device": "D:\\",
+      "mountpoint": "D:\\",
+      "fstype": "NTFS",
+      "type": "Local Disk",
+      "total": 161.66,
+      "used": 79.46,
+      "free": 82.2,
+      "percent": 49
+    }
+  ],
+  "temperatures": [],
+  "fans": [],
+  "uptime": {
+    "seconds": 169819,
+    "formatted": "1d 23h 10m",
+    "boot_time": "2026-02-04T11:43:20.177946"
+  },
+  "timestamp": "2026-02-06T10:53:39.355366",
+  "refresh_interval": 5,
+  "history": {
+    "timestamps": [
+      "10:53:39"
+    ],
+    "cpu": [
+      29
+    ],
+    "ram": [
+      81
+    ],
+    "battery": [
+      100
+    ]
+  }
+}

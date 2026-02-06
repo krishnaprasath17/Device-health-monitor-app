@@ -1,0 +1,87 @@
+DEVICE HEALTH MONITOR — INSTALL & RUN INSTRUCTIONS
+=================================================
+
+1) REQUIREMENTS
+---------------
+- Windows 10/11 (tested)
+- Python 3.11+ (3.13 recommended)
+- psutil Python package (used by the monitor)
+- Internet access (optional) to load Chart.js from CDN in the HTML. If offline, open the HTML after a local Chart.js copy is added.
+
+2) QUICK SETUP
+--------------
+Open PowerShell and (optionally) create/activate a virtual environment:
+
+    python -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+
+Install dependencies:
+
+    python -m pip install --upgrade pip
+    pip install psutil
+
+3) START THE SERVER
+-------------------
+Option A — Single command (recommended):
+
+    Stop-Process -Name "python" -Force 2>$null; Start-Sleep -Milliseconds 500; cd "c:\Users\mkpra\OneDrive\Desktop\device health monitor 2" ; C:/Users/mkpra/AppData/Local/Programs/Python/Python313/python.exe device_health_monitor.py --serve --port 8000
+
+Option B — Step-by-step:
+
+    Stop-Process -Name "python" -Force
+    Start-Sleep -Milliseconds 500
+    cd "c:\Users\mkpra\OneDrive\Desktop\device health monitor 2"
+    C:/Users/mkpra/AppData/Local/Programs/Python/Python313/python.exe device_health_monitor.py --serve --port 8000
+
+What you should see in the terminal:
+
+    Serving HTTP on http://127.0.0.1:8000/ (control-C to stop)
+
+4) VIEW THE DASHBOARD
+---------------------
+Open your browser and go to:
+
+    http://127.0.0.1:8000/device_health_monitor.html
+
+If you previously opened the HTML file directly (file://...), close that tab and open the URL above to avoid CORS / fetch issues.
+
+5) STOP THE SERVER
+------------------
+- In the terminal running the server: press Ctrl+C
+- Or from PowerShell: Stop-Process -Name "python" -Force
+
+6) TROUBLESHOOTING
+------------------
+- "No data" on page: ensure the page is opened via the server URL (http://127.0.0.1:8000/...), then refresh.
+- API test: run `curl "http://127.0.0.1:8000/data"` — you should get JSON back.
+- Port conflicts: ensure nothing else binds to port 8000. Use `netstat -ano | findstr "8000"`.
+- Missing dependency: install with `pip install psutil`.
+- Chart not appearing: requires internet for CDN; either allow CDN or host Chart.js locally and update the HTML.
+- Firewall: Windows firewall may block incoming connections; local loopback (127.0.0.1) is usually OK.
+
+7) OPTIONAL / Advanced
+----------------------
+- Run as background task: wrap the start command in a scheduled task or run it with a process manager.
+- Change port: pass `--port <port>` to the start command.
+- Exporting data: the Python script supports `--export` and `--out` flags for saving snapshots.
+
+8) Files of interest
+--------------------
+- device_health_monitor.py — server + data collector
+- device_health_monitor.html — dashboard UI
+- device_health.json — exported data snapshot (if used)
+- RESTART_INSTRUCTIONS.txt — quick restart notes (included)
+
+9) Quick verification commands (PowerShell)
+-----------------------------------------
+# Check API
+curl "http://127.0.0.1:8000/data"
+
+# Kill running Python servers (if stuck)
+Stop-Process -Name "python" -Force
+
+# Start server (adjust Python path if needed)
+C:/Users/mkpra/AppData/Local/Programs/Python/Python313/python.exe device_health_monitor.py --serve --port 8000
+
+-----------------
+If you want, I can also add a small requirements file (`requirements.txt`) and a one-line PowerShell script to automate the restart command. Would you like that?

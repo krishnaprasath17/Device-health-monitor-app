@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Health Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- ENHANCED THEME CONFIGURATION --- */
+        :root {
+            /* DEEP DARK MODE */
+            --bg-body: #0a0a0f;
+            --bg-card: #111827;
+            --bg-accent: #1f2937;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --border: #374151;
+            --accent-color: #10b981;
+            --chart-line: #10b981;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7);
+            --gradient-primary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-secondary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-critical: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --gradient-bg: linear-gradient(145deg, #0a0a0f 0%, #1a1a2e 100%);
+            --gradient-storage: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            --glow-primary: 0 0 20px rgba(16, 185, 129, 0.3);
+            --glow-secondary: 0 0 20px rgba(59, 130, 246, 0.3);
+            --glow-warning: 0 0 20px rgba(245, 158, 11, 0.3);
+            --glow-storage: 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        [data-theme="light"] {
+            /* MODERN LIGHT MODE */
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-accent: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border: #e2e8f0;
+            --accent-color: #3b82f6;
+            --chart-line: #3b82f6;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            --shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+            --gradient-primary: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            --gradient-secondary: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            --gradient-critical: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            --gradient-bg: linear-gradient(145deg, #f8fafc 0%, #f1f5f9 100%);
+            --gradient-storage: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            --glow-primary: 0 0 20px rgba(59, 130, 246, 0.2);
+            --glow-secondary: 0 0 20px rgba(16, 185, 129, 0.2);
+            --glow-warning: 0 0 20px rgba(245, 158, 11, 0.2);
+            --glow-storage: 0 0 20px rgba(139, 92, 246, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        body {
+            background: var(--gradient-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 1400px;
+        }
+
+        /* --- HEADER --- */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            background: var(--bg-card);
+            padding: 18px 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .top-bar:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent-color);
+        }
+
+        .system-title h1 { 
+            font-size: 1.5rem; 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            font-weight: 700;
+        }
+        .system-sub { 
+            font-size: 0.9rem; 
+            color: var(--text-secondary); 
+            margin-top: 4px;
+        }
+
+        .actions { display: flex; gap: 12px; align-items: center; }
+
+        .btn-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--bg-accent);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: grid;
+            place-items: center;
+            font-size: 1.1rem;
+            transition: all 0.2s ease !important;
+        }
+        .btn-icon:hover { 
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+        }
+        
+        .btn-text {
+            padding: 0 24px;
+            height: 44px;
+            border-radius: 12px;
+            border: none;
+            background: var(--gradient-primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease !important;
+        }
+        .btn-text:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+            filter: brightness(1.1);
+        }
+
+        /* --- BENTO GRID --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: auto auto;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Enhanced Card Hover Effects */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px) scale(1.01);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--accent-color);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        /* Specific card hover effects */
+        .cpu-card:hover {
+            border-color: #10b981;
+            box-shadow: var(--shadow-hover), var(--glow-primary);
+        }
+
+        .ram-card:hover {
+            border-color: #3b82f6;
+            box-shadow: var(--shadow-hover), var(--glow-secondary);
+        }
+
+        .storage-card:hover {
+            border-color: #8b5cf6;
+            box-shadow: var(--shadow-hover), var(--glow-storage);
+        }
+
+        .battery-card:hover {
+            border-color: #f59e0b;
+            box-shadow: var(--shadow-hover), var(--glow-warning);
+        }
+
+        .graph-card:hover {
+            border-color: var(--accent-color);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Card click feedback */
+        .card:active {
+            transform: translateY(-2px) scale(0.99);
+            transition: transform 0.1s ease;
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Card head icon hover */
+        .card-head i {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .card:hover .card-head i {
+            transform: scale(1.2);
+            color: var(--accent-color);
+        }
+
+        /* --- CPU & RAM & STORAGE CARDS --- */
+        .cpu-card, .ram-card, .storage-card { grid-column: span 1; }
+        .big-number { 
+            font-size: 3rem; 
+            font-weight: 800; 
+            margin: 15px 0; 
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .big-number {
+            transform: scale(1.05);
+        }
+        
+        /* --- ENHANCED BATTERY CARD --- */
+        .battery-card {
+            grid-column: span 1;
+            grid-row: span 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Battery Main Section */
+        .battery-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background: var(--bg-accent);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .power-source-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: 25px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .power-source-indicator {
+            border-color: var(--accent-color);
+            transform: translateX(5px);
+        }
+
+        .source-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #10b981;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .source-dot {
+            transform: scale(1.3);
+        }
+
+        .source-dot.ac-power { background: #f59e0b; }
+        .source-dot.battery { background: #10b981; }
+        .source-dot.unknown { background: #6b7280; }
+
+        .charging-badge {
+            background: var(--gradient-warning);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse { 
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Dual Battery Bars Container */
+        .battery-bars-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+        }
+
+        /* Power Level (Vertical Battery) */
+        .battery-power-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .battery-power-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .battery-visual {
+            position: relative;
+            width: 90px;
+            height: 180px;
+            border: 4px solid var(--text-primary);
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            flex-direction: column-reverse;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.1);
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover .battery-visual {
+            border-color: var(--accent-color);
+        }
+
+        .battery-visual::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 6px;
+            background: var(--text-primary);
+            border-radius: 3px;
+            transition: background-color 0.3s ease;
+        }
+
+        .card:hover .battery-visual::before {
+            background: var(--accent-color);
+        }
+
+        .power-fill {
+            width: 100%;
+            border-radius: 8px;
+            transition: height 1s ease, transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover .power-fill {
+            transform: scale(1.02);
+        }
+
+        .power-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(to top, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(255,255,255,0.3) 50%, 
+                rgba(255,255,255,0) 100%);
+        }
+
+        /* Health Bar (Horizontal) */
+        .battery-health-section {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .battery-health-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .health-bar-container {
+            background: var(--bg-accent);
+            height: 40px;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--border);
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover .health-bar-container {
+            border-color: var(--accent-color);
+        }
+
+        .health-fill {
+            height: 100%;
+            transition: width 1s ease, transform 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-width: 40px;
+        }
+
+        .card:hover .health-fill {
+            transform: scale(1.02);
+        }
+
+        .health-fill span {
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .health-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255,255,255,0.2) 50%, 
+                transparent 100%);
+            animation: shimmer 3s infinite linear;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Status Colors */
+        .status-good { background: var(--gradient-primary); }
+        .status-warning { background: var(--gradient-warning); }
+        .status-critical { background: var(--gradient-critical); }
+        .status-default { background: var(--gradient-secondary); }
+        .status-storage { background: var(--gradient-storage); }
+
+        /* Progress Bars */
+        .progress-track {
+            background: var(--bg-accent);
+            height: 8px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: auto;
+            border: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .card:hover .progress-track {
+            border-color: var(--accent-color);
+        }
+
+        .progress-fill { 
+            height: 100%; 
+            border-radius: 10px; 
+            transition: width 0.5s, transform 0.3s ease;
+        }
+
+        .card:hover .progress-fill {
+            transform: scale(1.02);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .info-box {
+            background: var(--bg-accent);
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .info-box {
+            transform: translateY(-3px);
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .label { 
+            font-size: 0.75rem; 
+            color: var(--text-secondary); 
+            font-weight: 600;
+        }
+
+        .val { 
+            font-size: 1rem; 
+            font-weight: 700; 
+            margin-top: 5px;
+        }
+
+        /* Graph Card */
+        .graph-card { 
+            grid-column: span 2; 
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chart-wrapper {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover .chart-wrapper {
+            transform: scale(1.01);
+        }
+
+        /* Storage List */
+        .storage-list {
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        .storage-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .storage-list::-webkit-scrollbar-track {
+            background: var(--bg-accent);
+            border-radius: 3px;
+        }
+
+        .storage-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+            transition: background 0.3s ease;
+        }
+
+        .storage-list::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-color);
+        }
+
+        .storage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: var(--bg-accent);
+            border-radius: 10px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .storage-item:hover {
+            transform: translateX(5px);
+            border-color: var(--accent-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .storage-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .storage-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .storage-name i {
+            transition: transform 0.3s ease, color 0.3s ease;
+        }
+
+        .storage-item:hover .storage-name i {
+            transform: scale(1.2);
+            color: var(--accent-color);
+        }
+
+        .storage-path {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .storage-usage {
+            text-align: right;
+        }
+
+        .storage-percent {
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: transform 0.3s ease;
+        }
+
+        .storage-item:hover .storage-percent {
+            transform: scale(1.1);
+        }
+
+        .storage-size {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Disk Partition Progress */
+        .partition-progress {
+            width: 100px;
+            height: 8px;
+            background: var(--bg-accent);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 5px;
+            border: 1px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+
+        .storage-item:hover .partition-progress {
+            border-color: var(--accent-color);
+        }
+
+        .partition-fill {
+            height: 100%;
+            border-radius: 4px;
+            background: var(--gradient-storage);
+            transition: width 0.5s ease, transform 0.3s ease;
+        }
+
+        .storage-item:hover .partition-fill {
+            transform: scale(1.05);
+        }
+
+        /* Tooltip Styles */
+        .card-tooltip {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: var(--accent-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .card:hover .card-tooltip {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Card Click Animation */
+        @keyframes cardClick {
+            0% { transform: scale(1); }
+            50% { transform: scale(0.98); }
+            100% { transform: scale(1); }
+        }
+
+        .card-click-animation {
+            animation: cardClick 0.3s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .bento-grid { 
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto auto auto;
+            }
+            .battery-card { 
+                grid-column: span 2;
+                grid-row: span 1;
+            }
+            .graph-card { 
+                grid-column: span 2; 
+            }
+        }
+
+        @media (max-width: 768px) {
+            .bento-grid { grid-template-columns: 1fr; }
+            .graph-card, .cpu-card, .ram-card, .storage-card, .battery-card { 
+                grid-column: span 1; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard-container">
+        
+        <div class="top-bar">
+            <div class="system-title">
+                <h1><i class="fas fa-server" style="color: var(--accent-color);"></i> System Monitor</h1>
+                <div class="system-sub" id="systemName">Initializing...</div>
+            </div>
+            <div class="actions">
+                <button class="btn-text" onclick="fetchData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <button class="btn-icon" onclick="toggleAutoRefresh()" title="Toggle Auto-Refresh">
+                    <i class="fas fa-clock" id="autoIcon" style="color: var(--accent-color);"></i>
+                </button>
+                <button class="btn-icon" onclick="toggleTheme()" title="Toggle Theme">
+                    <i class="fas fa-adjust"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="bento-grid">
+            
+            <div class="card cpu-card" onclick="handleCardClick('cpu')">
+                <div class="card-head">
+                    <i class="fas fa-microchip"></i> Processor
+                </div>
+                <div class="big-number" id="cpuPercent">0%</div>
+                <div class="progress-track">
+                    <div class="progress-fill status-good" id="cpuBar" style="width: 0%"></div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="label">CORES</div>
+                        <div class="val" id="cpuCores">--</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">SPEED</div>
+                        <div class="val" id="cpuFreq">0 GHz</div>
+                    </div>
+                </div>
+                <div class="card-tooltip">Click for details</div>
+            </div>
+
+            <div class="card ram-card" onclick="handleCardClick('ram')">
+                <div class="card-head">
+                    <i class="fas fa-memory"></i> Memory
+                </div>
+                <div class="big-number" id="ramPercent">0%</div>
+                <div class="progress-track">
+                    <div class="progress-fill status-warning" id="ramBar" style="width: 0%"></div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="label">USED</div>
+                        <div class="val" id="ramUsage">0 GB</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">FREE</div>
+                        <div class="val" id="ramAvailable">0 GB</div>
+                    </div>
+                </div>
+                <div class="card-tooltip">Click for details</div>
+            </div>
+
+            <!-- ENHANCED BATTERY CARD WITH DUAL BARS -->
+            <div class="card battery-card" onclick="handleCardClick('battery')">
+                <div class="card-head">
+                    <i class="fas fa-battery-full"></i> Battery Status
+                </div>
+
+                <!-- Power Source Indicator -->
+                <div class="power-source-indicator">
+                    <div class="source-dot" id="sourceDot"></div>
+                    <span id="powerSource">Detecting...</span>
+                    <div class="charging-badge" id="chargingIcon" style="display: none;">
+                        <i class="fas fa-bolt"></i> CHARGING
+                    </div>
+                </div>
+
+                <div class="battery-bars-container">
+                    <!-- POWER LEVEL (Vertical Bar) -->
+                    <div class="battery-power-section">
+                        <div class="battery-power-label">
+                            <span>Power Level</span>
+                            <span id="batteryPercent" class="val">0%</span>
+                        </div>
+                        
+                        <div class="battery-visual">
+                            <div class="power-fill status-default" id="batteryFill" style="height: 0%"></div>
+                        </div>
+                        
+                        <div class="val" id="batteryStatus" style="opacity: 0.8;">Detecting...</div>
+                    </div>
+
+                    <!-- HEALTH BAR (Horizontal Bar) -->
+                    <div class="battery-health-section">
+                        <div class="battery-health-label">
+                            <span>Battery Health</span>
+                            <span id="batteryHealth">--%</span>
+                        </div>
+                        
+                        <div class="health-bar-container">
+                            <div class="health-fill status-default" id="batteryHealthBar" style="width: 0%">
+                                <span id="healthPercentText">0%</span>
+                            </div>
+                        </div>
+                        
+                        <div style="font-size: 0.8rem; color: var(--text-secondary);">
+                            <i class="fas fa-info-circle"></i>
+                            <span id="healthStatusText">Capacity relative to original</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Additional Info -->
+                <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border);">
+                    <div class="info-grid">
+                        <div class="info-box">
+                            <div class="label">TIME REMAINING</div>
+                            <div class="val" id="timeRemaining">--:--</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="label">POWER DRAIN</div>
+                            <div class="val" id="powerDrain">-- W</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-tooltip">Click for details</div>
+            </div>
+
+            <!-- NEW STORAGE CARD -->
+            <div class="card storage-card" onclick="handleCardClick('storage')">
+                <div class="card-head">
+                    <i class="fas fa-hdd"></i> Internal Storage
+                </div>
+                <div class="big-number" id="storagePercent">0%</div>
+                <div class="progress-track">
+                    <div class="progress-fill status-storage" id="storageBar" style="width: 0%"></div>
+                </div>
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="label">USED</div>
+                        <div class="val" id="storageUsed">0 GB</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="label">FREE</div>
+                        <div class="val" id="storageFree">0 GB</div>
+                    </div>
+                </div>
+                
+                <!-- Disk Partitions List -->
+                <div class="storage-list" id="storageList">
+                    <!-- Disk partitions will be added here dynamically -->
+                    <div class="storage-item">
+                        <div class="storage-info">
+                            <div class="storage-name">
+                                <i class="fas fa-hdd"></i>
+                                <span>C: Drive</span>
+                            </div>
+                            <div class="storage-path">C:\</div>
+                        </div>
+                        <div class="storage-usage">
+                            <div class="storage-percent">75%</div>
+                            <div class="storage-size">150 GB / 200 GB</div>
+                            <div class="partition-progress">
+                                <div class="partition-fill" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-tooltip">Click for details</div>
+            </div>
+
+            <div class="card graph-card" onclick="handleCardClick('graph')">
+                <div class="card-head">
+                    <i class="fas fa-chart-area"></i> Live Metrics
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+                <div class="card-tooltip">Click to expand</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- THEME & CHART CONFIG ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            const newTheme = isDark ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            
+            const gridColor = newTheme === 'light' ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+            const textColor = newTheme === 'light' ? '#6b7280' : '#a1a1aa';
+            
+            performanceChart.options.scales.x.ticks.color = textColor;
+            performanceChart.options.scales.y.ticks.color = textColor;
+            performanceChart.options.scales.y.grid.color = gridColor;
+            performanceChart.update();
+        }
+
+        // --- CARD CLICK HANDLER ---
+        function handleCardClick(cardType) {
+            // Add click animation
+            const card = event.currentTarget;
+            card.classList.add('card-click-animation');
+            setTimeout(() => {
+                card.classList.remove('card-click-animation');
+            }, 300);
+            
+            // Handle different card types
+            switch(cardType) {
+                case 'cpu':
+                    showDetailedInfo('CPU Details', 'Showing detailed CPU information...');
+                    break;
+                case 'ram':
+                    showDetailedInfo('Memory Details', 'Showing detailed RAM information...');
+                    break;
+                case 'battery':
+                    showDetailedInfo('Battery Details', 'Showing detailed battery health and usage...');
+                    break;
+                case 'storage':
+                    showDetailedInfo('Storage Details', 'Showing detailed storage information...');
+                    break;
+                case 'graph':
+                    showDetailedInfo('Performance Graph', 'Expanding performance metrics...');
+                    break;
+            }
+            
+            console.log(`Clicked on ${cardType} card`);
+        }
+
+        function showDetailedInfo(title, message) {
+            // In a real application, you would show a modal or expand the card
+            // For now, we'll just show an alert
+            alert(`${title}\n\n${message}\n\n(This would open a detailed view in a full implementation)`);
+        }
+
+        // --- EXISTING LOGIC (MODIFIED FOR DUAL BARS) ---
+        const API_URL = 'http://127.0.0.1:8000/data';
+        let autoRefresh = true;
+        let performanceChart;
+
+        function initChart() {
+            if (!window.Chart) {
+                console.error('Chart.js not loaded. Using fallback.');
+                return;
+            }
+            
+            const canvasEl = document.getElementById('performanceChart');
+            if (!canvasEl) {
+                console.error('Canvas element not found');
+                return;
+            }
+            
+            const ctx = canvasEl.getContext('2d');
+            const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+            const textColor = isLight ? '#6b7280' : '#a1a1aa';
+            const gridColor = isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.05)';
+
+            performanceChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'CPU', data: [], borderColor: '#10b981', tension: 0.4, borderWidth: 2, pointRadius: 0, fill: true, backgroundColor: 'rgba(16, 185, 129, 0.1)' },
+                        { label: 'RAM', data: [], borderColor: '#3b82f6', tension: 0.4, borderWidth: 2, pointRadius: 0, fill: true, backgroundColor: 'rgba(59, 130, 246, 0.1)' },
+                        { label: 'Storage', data: [], borderColor: '#8b5cf6', tension: 0.4, borderWidth: 2, pointRadius: 0, fill: true, backgroundColor: 'rgba(139, 92, 246, 0.1)' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { min: 0, max: 100, ticks: { color: textColor, maxTicksLimit: 5 }, grid: { color: gridColor } },
+                        x: { ticks: { display: false }, grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } },
+                    // Make chart interactive
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    // Add hover effects
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    }
+                }
+            });
+        }
+
+        function getStatusColor(percent, type = 'battery') {
+            if (type === 'health') {
+                if (percent > 80) return 'status-good';
+                if (percent > 60) return 'status-warning';
+                return 'status-critical';
+            }
+            
+            // For power level
+            if (percent > 60) return 'status-good';
+            if (percent > 20) return 'status-warning';
+            return 'status-critical';
+        }
+
+        async function fetchData() {
+            try {
+                console.log('Fetching data from API...');
+                const response = await fetch(API_URL);
+                console.log('API response status:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                console.log('Data received:', data);
+                updateUI(data);
+            } catch (e) {
+                console.warn('API fetch failed, using mock data:', e.message);
+                updateUI(getMockData());
+            }
+        }
+
+        function updateUI(data) {
+            try {
+                const sys = data.system;
+                const perf = data.performance;
+                const b = data.battery;
+                const disks = data.disks || [];
+                
+                // Update system info
+                const sysEl = document.getElementById('systemName');
+                if (sysEl) sysEl.textContent = `${sys.manufacturer} ${sys.model} • ${sys.os}`;
+                
+                // --- BATTERY UPDATES ---
+                // Power Level (Vertical Bar)
+                if(b.percent !== null) {
+                    const batteryPercent = b.percent;
+                    const battPercEl = document.getElementById('batteryPercent');
+                    if (battPercEl) battPercEl.textContent = batteryPercent + '%';
+                    
+                    const bFill = document.getElementById('batteryFill');
+                    if (bFill) {
+                        bFill.style.height = batteryPercent + '%'; 
+                        bFill.className = 'power-fill ' + getStatusColor(batteryPercent, 'battery');
+                    }
+                }
+                
+                // Charging Status
+                const isPlugged = b.plugged || false;
+                const chargingIcon = document.getElementById('chargingIcon');
+                if (chargingIcon) chargingIcon.style.display = isPlugged ? 'flex' : 'none';
+                
+                // Power Source
+                const sourceDot = document.getElementById('sourceDot');
+                const powerSourceText = document.getElementById('powerSource');
+                if (sourceDot && powerSourceText) {
+                    if (isPlugged) {
+                        sourceDot.className = 'source-dot ac-power';
+                        powerSourceText.textContent = 'AC Power';
+                    } else {
+                        sourceDot.className = 'source-dot battery';
+                        powerSourceText.textContent = 'Battery Power';
+                    }
+                }
+                
+                // Battery Status
+                const battStatusEl = document.getElementById('batteryStatus');
+                if (battStatusEl) battStatusEl.textContent = b.status || (isPlugged ? 'Charging' : 'Discharging');
+                
+                // Health Bar (Horizontal)
+                if(b.health !== null) {
+                    const healthPercent = b.health;
+                    const batteryHealthEl = document.getElementById('batteryHealth');
+                    const healthPercentTextEl = document.getElementById('healthPercentText');
+                    if (batteryHealthEl) batteryHealthEl.textContent = healthPercent.toFixed(0) + '%';
+                    if (healthPercentTextEl) healthPercentTextEl.textContent = healthPercent.toFixed(0) + '%';
+                    
+                    const healthBar = document.getElementById('batteryHealthBar');
+                    if (healthBar) {
+                        healthBar.style.width = healthPercent + '%';
+                        healthBar.className = 'health-fill ' + getStatusColor(healthPercent, 'health');
+                    }
+                    
+                    // Update health status text
+                    const healthStatus = document.getElementById('healthStatusText');
+                    if (healthStatus) {
+                        if (healthPercent > 90) {
+                            healthStatus.textContent = 'Excellent condition';
+                        } else if (healthPercent > 70) {
+                            healthStatus.textContent = 'Good condition';
+                        } else if (healthPercent > 50) {
+                            healthStatus.textContent = 'Fair condition';
+                        } else {
+                            healthStatus.textContent = 'Consider replacement';
+                        }
+                    }
+                }
+                
+                // Time remaining
+                const timeRemainingEl = document.getElementById('timeRemaining');
+                const powerDrainEl = document.getElementById('powerDrain');
+                if (timeRemainingEl && powerDrainEl) {
+                    if (!isPlugged && b.percent !== null) {
+                        const hours = Math.floor(b.percent / 10);
+                        const minutes = Math.floor((b.percent % 10) * 6);
+                        timeRemainingEl.textContent = `${hours}h ${minutes}m`;
+                        const drain = (100 - b.percent) / 10;
+                        powerDrainEl.textContent = drain.toFixed(1) + ' W';
+                    } else {
+                        timeRemainingEl.textContent = '--:--';
+                        powerDrainEl.textContent = isPlugged ? 'Charging' : '-- W';
+                    }
+                }
+                
+                // --- CPU UPDATES ---
+                const cpuPercentEl = document.getElementById('cpuPercent');
+                const cpuBar = document.getElementById('cpuBar');
+                const cpuFreqEl = document.getElementById('cpuFreq');
+                const cpuCoresEl = document.getElementById('cpuCores');
+                if (cpuPercentEl) cpuPercentEl.textContent = perf.cpu.percent + '%';
+                if (cpuBar) {
+                    cpuBar.style.width = perf.cpu.percent + '%';
+                    cpuBar.className = 'progress-fill ' + getStatusColor(perf.cpu.percent, 'battery');
+                }
+                if (cpuFreqEl) cpuFreqEl.textContent = perf.cpu.frequency ? (perf.cpu.frequency / 1000).toFixed(1) + ' GHz' : '--';
+                if (cpuCoresEl) cpuCoresEl.textContent = sys.cores;
+
+                // --- RAM UPDATES ---
+                const ramPercentEl = document.getElementById('ramPercent');
+                const ramBar = document.getElementById('ramBar');
+                const ramUsageEl = document.getElementById('ramUsage');
+                const ramAvailableEl = document.getElementById('ramAvailable');
+                if (ramPercentEl) ramPercentEl.textContent = perf.ram.percent + '%';
+                if (ramBar) {
+                    ramBar.style.width = perf.ram.percent + '%';
+                    ramBar.className = 'progress-fill ' + getStatusColor(perf.ram.percent, 'battery');
+                }
+                if (ramUsageEl) ramUsageEl.textContent = perf.ram.used.toFixed(1) + ' GB';
+                if (ramAvailableEl) ramAvailableEl.textContent = perf.ram.available.toFixed(1) + ' GB';
+
+                // --- STORAGE UPDATES ---
+                const storagePercentEl = document.getElementById('storagePercent');
+                const storageBar = document.getElementById('storageBar');
+                const storageUsedEl = document.getElementById('storageUsed');
+                const storageFreeEl = document.getElementById('storageFree');
+                const storageListEl = document.getElementById('storageList');
+                
+                // Use the first disk (usually main drive) for main display
+                if (disks.length > 0) {
+                    const mainDisk = disks[0];
+                    if (storagePercentEl) storagePercentEl.textContent = mainDisk.percent + '%';
+                    if (storageBar) {
+                        storageBar.style.width = mainDisk.percent + '%';
+                        storageBar.className = 'progress-fill status-storage';
+                    }
+                    if (storageUsedEl) storageUsedEl.textContent = mainDisk.used.toFixed(1) + ' GB';
+                    if (storageFreeEl) storageFreeEl.textContent = mainDisk.free.toFixed(1) + ' GB';
+                    
+                    // Update storage list
+                    if (storageListEl) {
+                        storageListEl.innerHTML = '';
+                        disks.forEach(disk => {
+                            const storageItem = document.createElement('div');
+                            storageItem.className = 'storage-item';
+                            storageItem.onclick = (e) => {
+                                e.stopPropagation(); // Prevent card click
+                                alert(`Details for ${disk.mountpoint}\nUsed: ${disk.used}GB\nFree: ${disk.free}GB\nTotal: ${disk.total}GB`);
+                            };
+                            storageItem.innerHTML = `
+                                <div class="storage-info">
+                                    <div class="storage-name">
+                                        <i class="fas fa-${getDiskIcon(disk.mountpoint)}"></i>
+                                        <span>${getDiskName(disk.device, disk.mountpoint)}</span>
+                                    </div>
+                                    <div class="storage-path">${disk.mountpoint}</div>
+                                </div>
+                                <div class="storage-usage">
+                                    <div class="storage-percent">${disk.percent}%</div>
+                                    <div class="storage-size">${disk.used.toFixed(1)} GB / ${disk.total.toFixed(1)} GB</div>
+                                    <div class="partition-progress">
+                                        <div class="partition-fill" style="width: ${disk.percent}%"></div>
+                                    </div>
+                                </div>
+                            `;
+                            storageListEl.appendChild(storageItem);
+                        });
+                    }
+                } else if (perf.disk) {
+                    // Fallback to single disk from performance data
+                    if (storagePercentEl) storagePercentEl.textContent = perf.disk.percent + '%';
+                    if (storageBar) {
+                        storageBar.style.width = perf.disk.percent + '%';
+                        storageBar.className = 'progress-fill status-storage';
+                    }
+                    if (storageUsedEl) storageUsedEl.textContent = perf.disk.used.toFixed(1) + ' GB';
+                    if (storageFreeEl) storageFreeEl.textContent = perf.disk.free.toFixed(1) + ' GB';
+                }
+
+                // --- CHART UPDATES ---
+                if (performanceChart && performanceChart.data) {
+                    const now = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    performanceChart.data.labels.push(now);
+                    performanceChart.data.datasets[0].data.push(perf.cpu.percent);
+                    performanceChart.data.datasets[1].data.push(perf.ram.percent);
+                    
+                    // Add disk usage to chart
+                    const diskPercent = disks.length > 0 ? disks[0].percent : (perf.disk ? perf.disk.percent : 0);
+                    performanceChart.data.datasets[2].data.push(diskPercent);
+                    
+                    if(performanceChart.data.labels.length > 15) {
+                        performanceChart.data.labels.shift();
+                        performanceChart.data.datasets.forEach(d => d.data.shift());
+                    }
+                    performanceChart.update();
+                }
+            } catch (e) {
+                console.error('Error updating UI:', e);
+            }
+        }
+
+        // Helper functions for storage
+        function getDiskIcon(mountpoint) {
+            if (mountpoint.includes('/') || mountpoint === '/') return 'hdd';
+            if (mountpoint.includes('C:')) return 'database';
+            if (mountpoint.includes('D:') || mountpoint.includes('E:')) return 'save';
+            return 'hdd';
+        }
+
+        function getDiskName(device, mountpoint) {
+            if (mountpoint.includes('C:')) return 'System Drive';
+            if (mountpoint.includes('D:')) return 'Data Drive';
+            if (mountpoint.includes('E:')) return 'Extra Drive';
+            if (mountpoint === '/') return 'Root Partition';
+            if (mountpoint.includes('/home')) return 'Home Directory';
+            return device || 'Storage';
+        }
+
+        function getMockData() {
+            return {
+                system: { 
+                    manufacturer: "ASUS", 
+                    model: "ROG Zephyrus G14", 
+                    os: "Windows 11 Pro", 
+                    cores: 16 
+                },
+                uptime: "3d 4h",
+                battery: { 
+                    percent: 78, 
+                    plugged: true, 
+                    status: "Charging", 
+                    health: 87,
+                    timeRemaining: "2h 45m",
+                    powerDrain: 45.2
+                },
+                performance: {
+                    cpu: { percent: 24, frequency: 4200 },
+                    ram: { total: 32, used: 18.7, available: 13.3, percent: 58 },
+                    disk: { total: 512, used: 256, free: 256, percent: 50 }
+                },
+                disks: [
+                    {
+                        device: 'C:',
+                        mountpoint: 'C:\\',
+                        fstype: 'NTFS',
+                        total: 256,
+                        used: 128,
+                        free: 128,
+                        percent: 50
+                    },
+                    {
+                        device: 'D:',
+                        mountpoint: 'D:\\',
+                        fstype: 'NTFS',
+                        total: 512,
+                        used: 256,
+                        free: 256,
+                        percent: 50
+                    }
+                ]
+            };
+        }
+
+        function toggleAutoRefresh() {
+            autoRefresh = !autoRefresh;
+            const icon = document.getElementById('autoIcon');
+            icon.style.color = autoRefresh ? 'var(--accent-color)' : 'var(--text-secondary)';
+        }
+
+        setInterval(() => { if(autoRefresh) fetchData(); }, 2000);
+        window.onload = () => { 
+            console.log('Page loaded, initializing...');
+            initChart();
+            fetchData(); 
+            console.log('Initialization complete');
+        };
+    </script>
+</body>
+</html>
